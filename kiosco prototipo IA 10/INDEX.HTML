@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kiosco INCADÉ · Prototipo con IA</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121830;
+      --muted: #8aa0ff;
+      --pri: #6ee7ff;
+      --pri-2: #72f1b8;
+      --txt: #e6ebff;
+      --danger: #ff6b6b;
+      --ok: #6bff95;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      background: radial-gradient(1200px 800px at 10% -10%, #16213e22 0, #0000 60%),
+                  radial-gradient(800px 600px at 110% 10%, #1b2a6b22 0, #0000 60%),
+                  var(--bg);
+      color: var(--txt);
+      font-family: 'Inter', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: linear-gradient(180deg, #0b1020ee, #0b1020aa, #0b102000);
+      backdrop-filter: blur(6px);
+      padding: 0.5rem 0;
+    }
+    
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    
+    .bar {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .brand {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(from 130deg, var(--pri), var(--pri-2));
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      color: #0b1020;
+    }
+    
+    h1 {
+      font-size: 1.15rem;
+      margin: 0;
+    }
+    
+    .pill {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #2a335a;
+      border-radius: 999px;
+      background: #0e1430;
+      font-size: 0.85rem;
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 1.5rem;
+      margin: 1.5rem auto;
+    }
+    
+    @media (max-width: 980px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .card {
+      background: linear-gradient(180deg, #121830, #0f1530);
+      border: 1px solid #27305a;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.125rem;
+      border-bottom: 1px solid #222b55;
+    }
+    
+    .card-body {
+      padding: 1rem 1.125rem;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 0.625rem;
+      flex-wrap: wrap;
+    }
+    
+    input, select, button {
+      font: inherit;
+      color: var(--txt);
+    }
+    
+    input[type="text"], input[type="number"], input[type="password"], select {
+      background: #0c1230;
+      border: 1px solid #2a335a;
+      border-radius: 12px;
+      padding: 0.625rem 0.75rem;
+      outline: none;
+    }
+    
+    input:focus, select:focus {
+      border-color: var(--pri);
+    }
+    
+    .btn {
+      background: linear-gradient(180deg, var(--pri), #59d1ff);
+      border: 0;
+      border-radius: 12px;
+      padding: 0.625rem 0.875rem;
+      font-weight: 700;
+      color: #041423;
+      cursor: pointer;
+      box-shadow: 0 8px 20px #58d0ff42;
+      transition: all 0.2s ease;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px #58d0ff66;
+    }
+    
+    .btn.secondary {
+      background: linear-gradient(180deg, #7bf3c8, #57daa9);
+    }
+    
+    .btn.ghost {
+      background: #0c1230;
+      border: 1px solid #2a335a;
+      color: var(--txt);
+    }
+    
+    .btn.danger {
+      background: linear-gradient(180deg, #ff8d8d, #ff6b6b);
+    }
+    
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.875rem;
+    }
+    
+    .prod {
+      background: linear-gradient(180deg, #141b3a, #121832);
+      border: 1px solid #2a335a;
+      border-radius: 16px;
+      padding: 0.75rem;
+      display: flex;
+      gap: 0.625rem;
+      flex-direction: column;
+      transition: transform 0.2s ease;
+      position: relative;
+    }
+    
+    .prod:hover {
+      transform: translateY(-5px);
+      border-color: var(--muted);
+    }
+    
+    .thumb {
+      height: 110px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 40px;
+      background: radial-gradient(180px 110px at 40% 10%, #24306a, #0d1330);
+    }
+    
+    .prod h4 {
+      margin: 0.375rem 0 0.125rem;
+      font-size: 1rem;
+    }
+    
+    .meta {
+      opacity: .85;
+      font-size: .9rem;
+    }
+    
+    .price {
+      font-weight: 800;
+      color: var(--pri);
+    }
+    
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.625rem;
+    }
+    
+    .qty {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .chip {
+      font-size: .75rem;
+      padding: 0.25rem 0.5rem;
+      border: 1px solid #2a335a;
+      border-radius: 999px;
+      background: #0d1435;
+    }
+    
+    .points-badge {
+      font-size: .75rem;
+      padding: 0.25rem 0.5rem;
+      border: 1px solid var(--pri-2);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #7bf3c8, #57daa9);
+      color: #041423;
+      font-weight: 700;
+    }
+    
+    .assistant {
+      position: sticky;
+      top: 72px;
+    }
+    
+    .assistant .bot {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+    
+    .avatar {
+      min-width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 30% 30%, #7bf3c8, #6ee7ff);
+      color: #041423;
+      font-weight: 900;
+    }
+    
+    .bubble {
+      flex: 1;
+      background: linear-gradient(180deg, #151c3c, #121832);
+      border: 1px solid #2a335a;
+      border-radius: 16px;
+      padding: 0.75rem;
+    }
+    
+    .bubble small {
+      opacity: .8;
+    }
+    
+    .chat {
+      display: flex;
+      gap: 0.625rem;
+      margin-top: 0.625rem;
+    }
+    
+    .chat input {
+      flex: 1;
+    }
+    
+    .cart {
+      position: fixed;
+      right: 1.125rem;
+      bottom: 1.125rem;
+      z-index: 5;
+    }
+    
+    .cart .floating {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      background: linear-gradient(180deg, #7bf3c8, #57daa9);
+      color: #041423;
+      border-radius: 999px;
+      padding: 0.75rem 1rem;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .cart .floating:hover {
+      transform: scale(1.05);
+    }
+    
+    .badge {
+      background: #041423;
+      color: #7bf3c8;
+      border-radius: 999px;
+      padding: 0.125rem 0.5rem;
+    }
+    
+    dialog {
+      border: 1px solid #2a335a;
+      background: linear-gradient(180deg, #111737, #0c1230);
+      border-radius: 20px;
+      color: var(--txt);
+      box-shadow: var(--shadow);
+      max-width: 560px;
+      width: 90%;
+    }
+    
+    dialog::backdrop {
+      background: #000a;
+      backdrop-filter: blur(4px);
+    }
+    
+    .modal-head {
+      padding: 0.875rem 1.125rem;
+      border-bottom: 1px solid #27305a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .modal-body {
+      padding: 1rem 1.125rem;
+    }
+    
+    .ticket {
+      background: #0c1230;
+      border: 1px dashed #2a335a;
+      border-radius: 14px;
+      padding: 0.75rem;
+    }
+    
+    .footer {
+      opacity: .7;
+      text-align: center;
+      padding: 0.875rem;
+      margin-top: 2rem;
+      font-size: 0.9rem;
+    }
+    
+    /* Toast notifications */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .toast {
+      background: linear-gradient(180deg, #151c3c, #121832);
+      border: 1px solid #2a335a;
+      border-left: 4px solid var(--pri);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      animation: slideIn 0.3s ease, fadeOut 0.5s ease 2.5s forwards;
+    }
+    
+    .toast.success {
+      border-left-color: var(--ok);
+    }
+    
+    .toast.error {
+      border-left-color: var(--danger);
+    }
+    
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+      }
+    }
+    
+    /* Chat improvements */
+    .chat-history {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .chat-message {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .chat-message.user {
+      justify-content: flex-end;
+    }
+    
+    .chat-message .message-content {
+      background: linear-gradient(180deg, #151c3c, #121832);
+      border: 1px solid #2a335a;
+      border-radius: 16px;
+      padding: 8px 12px;
+      max-width: 80%;
+    }
+    
+    .chat-message.user .message-content {
+      background: linear-gradient(180deg, #1a3b5c, #152a45);
+    }
+    
+    /* Favorite button */
+    .favorite-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: #2a335a;
+      transition: color 0.2s;
+      z-index: 2;
+    }
+    
+    .favorite-btn.active {
+      color: var(--danger);
+    }
+    
+    .favorite-btn:hover {
+      color: var(--danger);
+    }
+    
+    /* Loading animation */
+    .loader {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: var(--pri);
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    
+    /* Print styles for ticket */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #ticket-print, #ticket-print * {
+        visibility: visible;
+      }
+      #ticket-print {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 20px;
+        background: white;
+        color: black;
+        font-family: Arial, sans-serif;
+      }
+      #ticket-print .ticket-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+      }
+      #ticket-print h2 {
+        text-align: center;
+        margin-bottom: 15px;
+      }
+      #ticket-print hr {
+        margin: 10px 0;
+        border: 0;
+        border-top: 1px dashed #ccc;
+      }
+    }
+    
+    /* Student stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .stat-card {
+      background: #0c1230;
+      border: 1px solid #2a335a;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--pri);
+    }
+    
+    .stat-label {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+    
+    /* QR code */
+    .qr-container {
+      text-align: center;
+      margin-top: 15px;
+      padding: 10px;
+      background: #0c1230;
+      border-radius: 12px;
+      border: 1px solid #2a335a;
+    }
+    
+    .qr-placeholder {
+      width: 200px;
+      height: 200px;
+      margin: 0 auto;
+      background: #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-weight: bold;
+      color: #333;
+    }
+    
+    /* Password toggle */
+    .password-toggle {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    
+    .password-container {
+      position: relative;
+    }
+    
+    .password-container input {
+      width: 100%;
+      padding-right: 40px;
+    }
+    
+    /* Facial recognition styles */
+    .facial-recognition-container {
+      text-align: center;
+      margin: 15px 0;
+    }
+    
+    .camera-container {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto 15px;
+    }
+    
+    #video {
+      width: 100%;
+      border-radius: 12px;
+      background: #0c1230;
+      border: 1px solid #2a335a;
+    }
+    
+    #canvas {
+      display: none;
+    }
+    
+    .face-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 2px solid var(--pri);
+      border-radius: 12px;
+      box-shadow: 0 0 20px var(--pri);
+      display: none;
+    }
+    
+    .face-detected .face-overlay {
+      display: block;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; }
+      100% { opacity: 0.7; }
+    }
+    
+    .face-status {
+      margin-top: 10px;
+      font-weight: bold;
+      min-height: 24px;
+    }
+    
+    .face-status.detected {
+      color: var(--ok);
+    }
+    
+    .face-status.error {
+      color: var(--danger);
+    }
+    
+    .face-login-option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+      padding: 10px;
+      border-top: 1px solid #2a335a;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <div class="logo">AI</div>
+        <div>
+          <h1>Kiosco INCADÉ · Prototipo con IA</h1>
+          <div class="pill" id="student-status">No has iniciado sesión</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn ghost" id="btn-login">Iniciar sesión</button>
+        <button class="btn secondary" id="btn-history" title="Ver tus compras">Historial</button>
+        <button class="btn" id="btn-favorites" title="Tus productos favoritos" style="display:none;">❤️ Favoritos</button>
+        <button class="btn" id="btn-stats" title="Tus estadísticas" style="display:none;">📊 Stats</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap grid">
+    <!-- Productos -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <strong>Catálogo para estudiantes</strong>
+          <div style="opacity:.8;font-size:.9rem">Esenciales del día a día · Precios en ARS</div>
+        </div>
+        <div class="controls">
+          <input id="search" type="text" placeholder="Buscar (agua, yerba, alfajor…)" />
+          <select id="filter">
+            <option value="">Todas las categorías</option>
+            <option>Bebidas</option>
+            <option>Snacks</option>
+            <option>Infusiones</option>
+            <option>Útiles</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="prod-list" class="products"></div>
+      </div>
+    </section>
+
+    <!-- Asistente virtual -->
+    <aside class="assistant">
+      <div class="card">
+        <div class="card-head"><strong>Asistente Aki 🤖</strong><span class="chip" id="mood">activo</span></div>
+        <div class="card-body">
+          <div class="chat-history" id="chat-history">
+            <div class="chat-message bot">
+              <div class="avatar">AI</div>
+              <div class="message-content" id="assistant-text">¡Hola! Soy <b>Aki</b>, tu asistente del kiosco. Inicia sesión con tu <b>matrícula</b> para recomendarte cosas ricas y útiles ✨</div>
+            </div>
+          </div>
+          <div class="chat">
+            <input id="chat-input" type="text" placeholder="Pregúntame: ¿Qué me recomendás para estudiar?"/>
+            <button class="btn" id="chat-send">Enviar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-head"><strong>Recomendado para vos</strong><span class="chip" id="rec-reason">nuevo</span></div>
+        <div class="card-body">
+          <div id="recs" class="products"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Botón Carrito -->
+  <div class="cart">
+    <button id="open-cart" class="floating">🛒 Carrito <span class="badge" id="cart-count">0</span></button>
+  </div>
+
+  <!-- Modal Login/Registro -->
+  <dialog id="login-modal">
+    <div class="modal-head">
+      <strong>Ingreso con matrícula</strong>
+      <button class="btn ghost" id="close-login">Cerrar</button>
+    </div>
+    <div class="modal-body">
+      <p>Si es tu primera vez, te registramos en segundos.</p>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <input id="mat-input" type="text" placeholder="Matrícula (ej: 2025-001)" pattern="[0-9]{4}-[0-9]{3}" title="Formato: 2025-001" />
+        <input id="name-input" type="text" placeholder="Nombre (Valentín, Jose, Fran)" required />
+        <div class="password-container">
+          <input id="password-input" type="password" placeholder="Contraseña" required />
+          <button type="button" class="password-toggle" id="toggle-password">👁️</button>
+        </div>
+        <button class="btn" id="do-login">Entrar</button>
+      </div>
+      
+      <!-- Sección de reconocimiento facial -->
+      <div class="face-login-option">
+        <div style="width: 1px; height: 20px; background: #2a335a;"></div>
+        <span>O</span>
+        <div style="width: 1px; height: 20px; background: #2a335a;"></div>
+      </div>
+      
+      <div class="facial-recognition-container">
+        <button class="btn secondary" id="btn-face-login">Iniciar sesión con reconocimiento facial</button>
+        
+        <div class="camera-container" id="camera-container" style="display: none;">
+          <video id="video" autoplay playsinline></video>
+          <canvas id="canvas"></canvas>
+          <div class="face-overlay"></div>
+          <div class="face-status" id="face-status"></div>
+          <div class="controls" style="margin-top: 10px;">
+            <button class="btn" id="btn-register-face">Registrar mi rostro</button>
+            <button class="btn secondary" id="btn-authenticate-face">Iniciar sesión</button>
+            <button class="btn danger" id="btn-stop-camera">Detener cámara</button>
+          </div>
+        </div>
+      </div>
+      
+      <small style="display: block; margin-top: 10px;">Ejemplos válidos: <b>2025-001</b>, <b>2024-123</b>. Tu sesión quedará recordada en este dispositivo.</small>
+    </div>
+  </dialog>
+
+  <!-- Modal Carrito / Checkout -->
+  <dialog id="cart-modal">
+    <div class="modal-head">
+      <strong>Tu carrito</strong>
+      <button class="btn ghost" id="close-cart">Cerrar</button>
+    </div>
+    <div class="modal-body">
+      <div id="cart-items"></div>
+      <hr style="border-color:#27305a;margin:14px 0"/>
+      <div class="row"><div>Total</div><div id="cart-total" class="price">$0</div></div>
+      
+      <div style="margin-top:12px">
+        <div style="margin:10px 0 6px">Medio de pago</div>
+        <div class="controls">
+          <label><input type="radio" name="pay" value="Efectivo" checked> Efectivo</label>
+          <label><input type="radio" name="pay" value="Tarjeta"> Tarjeta débito/crédito</label>
+          <label><input type="radio" name="pay" value="Mercado Pago"> Mercado Pago (QR)</label>
+        </div>
+      </div>
+      
+      <div id="qr-box" style="display:none;margin-top:12px" class="qr-container">
+        <div><b>Escaneá el QR con Mercado Pago</b></div>
+        <div class="qr-placeholder">
+          <img src="Captura.PNG" alt="QR de Mercado Pago" style="width:200px;height:200px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'; this.parentElement.textContent='QR de Mercado Pago';" />
+        </div>
+      </div>
+      
+      <div class="row" style="margin-top:14px">
+        <button class="btn danger" id="clear-cart">Vaciar</button>
+        <button class="btn" id="checkout">Finalizar compra</button>
+        <button class="btn secondary" id="print-ticket">🖨️ Imprimir</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal Historial -->
+  <dialog id="history-modal">
+    <div class="modal-head">
+      <strong>Historial de compras</strong>
+      <button class="btn ghost" id="close-history">Cerrar</button>
+    </div>
+    <div class="modal-body" id="history-content"></div>
+  </dialog>
+
+  <!-- Modal Favoritos -->
+  <dialog id="favorites-modal">
+    <div class="modal-head">
+      <strong>Tus productos favoritos</strong>
+      <button class="btn ghost" id="close-favorites">Cerrar</button>
+    </div>
+    <div class="modal-body">
+      <div id="favorites-list" class="products"></div>
+    </div>
+  </dialog>
+
+  <!-- Modal Estadísticas -->
+  <dialog id="stats-modal">
+    <div class="modal-head">
+      <strong>Tus estadísticas</strong>
+      <button class="btn ghost" id="close-stats">Cerrar</button>
+    </div>
+    <div class="modal-body">
+      <div id="stats-content">
+        <div class="stats-grid" id="stats-grid">
+          <!-- Las estadísticas se generarán dinámicamente -->
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal Ticket -->
+  <dialog id="ticket-modal">
+    <div class="modal-head">
+      <strong>Ticket de compra</strong>
+      <div>
+        <button class="btn secondary" id="print-ticket-btn">🖨️ Imprimir</button>
+        <button class="btn ghost" id="close-ticket">Cerrar</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="ticket" id="ticket"></div>
+    </div>
+  </dialog>
+
+  <!-- Ticket para impresión (oculto) -->
+  <div id="ticket-print" style="display:none;"></div>
+
+  <footer class="footer">Prototipo académico · INCADÉ · Hecho con HTML/CSS/JS — Asistente Aki (reglas simples + memoria local)</footer>
+
+  <!-- Contenedor para toasts -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script>
+    // ======== Datos ========
+    const PRODUCTS = [
+      {id:'p01', n:'Agua 500ml', c:'Bebidas', p:1200, ico:'💧'},
+      {id:'p02', n:'Gaseosa cola 500ml', c:'Bebidas', p:1700, ico:'🥤'},
+      {id:'p03', n:'Jugo naranja 500ml', c:'Bebidas', p:1600, ico:'🧃'},
+      {id:'p04', n:'Energética 473ml', c:'Bebidas', p:2200, ico:'⚡'},
+      {id:'p05', n:'Galletitas Oreo', c:'Snacks', p:1500, ico:'🍪'},
+      {id:'p06', n:'Galletitas de agua', c:'Snacks', p:1100, ico:'🥠'},
+      {id:'p07', n:'Alfajor triple', c:'Snacks', p:1400, ico:'🍫'},
+      {id:'p08', n:'Barrita de cereal', c:'Snacks', p:1300, ico:'🥜'},
+      {id:'p09', n:'Papas fritas', c:'Snacks', p:1800, ico:'🍟'},
+      {id:'p10', n:'Mix frutos secos', c:'Snacks', p:2100, ico:'🥨'},
+      {id:'p11', n:'Sándwich JyQ', c:'Snacks', p:2500, ico:'🥪'},
+      {id:'p12', n:'Yerba mate 500g', c:'Infusiones', p:4200, ico:'🧉'},
+      {id:'p13', n:'Saquitos mate cocido x25', c:'Infusiones', p:2400, ico:'🍵'},
+      {id:'p14', n:'Café instantáneo 50g', c:'Infusiones', p:2600, ico:'☕'},
+      {id:'p15', n:'Cuaderno A5 rayado', c:'Útiles', p:3100, ico:'📒'},
+    ];
+
+    // ======== Estado ========
+    const state = {
+      user: null,     // {mat, name}
+      cart: {},       // {id: qty}
+      history: [],    // [{time, items:[{id,qty}], total, pay}]
+      favorites: [],  // [id1, id2, ...]
+      faceData: {},   // {matricula: faceDescriptor}
+    }
+
+    const LS_KEYS = {
+      users: 'kiosk_users',     // {matricula: {name, password, points, favs:{cat:count}, lastSeen, favorites:[]}}
+      carts: 'kiosk_cart_',     // + matricula
+      hist:  'kiosk_hist_',
+      faces: 'kiosk_faces',     // Datos faciales de usuarios
+    }
+
+    // ======== Utiles ========
+    const money = n => '$' + n.toLocaleString('es-AR');
+
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      document.getElementById('toast-container').appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+
+    function loadUsers(){
+      return JSON.parse(localStorage.getItem(LS_KEYS.users) || '{}');
+    }
+    function saveUsers(u){
+      localStorage.setItem(LS_KEYS.users, JSON.stringify(u));
+    }
+    function saveCart(){
+      if(!state.user) return;
+      localStorage.setItem(LS_KEYS.carts + state.user.mat, JSON.stringify(state.cart));
+    }
+    function loadCart(){
+      if(!state.user) return;
+      state.cart = JSON.parse(localStorage.getItem(LS_KEYS.carts + state.user.mat) || '{}');
+    }
+    function saveHist(){
+      if(!state.user) return;
+      localStorage.setItem(LS_KEYS.hist + state.user.mat, JSON.stringify(state.history));
+    }
+    function loadHist(){
+      if(!state.user) return;
+      state.history = JSON.parse(localStorage.getItem(LS_KEYS.hist + state.user.mat) || '[]');
+    }
+    function saveFavorites(){
+      if(!state.user) return;
+      const users = loadUsers();
+      if (users[state.user.mat]) {
+        users[state.user.mat].favorites = state.favorites;
+        saveUsers(users);
+      }
+    }
+    function loadFavorites(){
+      if(!state.user) return;
+      const users = loadUsers();
+      if (users[state.user.mat] && users[state.user.mat].favorites) {
+        state.favorites = users[state.user.mat].favorites;
+      } else {
+        state.favorites = [];
+      }
+    }
+    function loadFaceData(){
+      state.faceData = JSON.parse(localStorage.getItem(LS_KEYS.faces) || '{}');
+    }
+    function saveFaceData(){
+      localStorage.setItem(LS_KEYS.faces, JSON.stringify(state.faceData));
+    }
+
+    function speak(text){
+      try{ 
+        const u = new SpeechSynthesisUtterance(text); 
+        u.lang = 'es-AR'; 
+        u.rate = 0.9;
+        speechSynthesis.speak(u);
+      } catch(e){}
+    }
+
+    // ======== Reconocimiento Facial ========
+    let videoStream = null;
+    let faceDetectionInterval = null;
+
+    async function startCamera() {
+      try {
+        const constraints = {
+          video: { 
+            width: { ideal: 640 }, 
+            height: { ideal: 480 },
+            facingMode: 'user'
+          }
+        };
+        
+        videoStream = await navigator.mediaDevices.getUserMedia(constraints);
+        const video = document.getElementById('video');
+        video.srcObject = videoStream;
+        
+        document.getElementById('camera-container').style.display = 'block';
+        document.getElementById('face-status').textContent = 'Cámara activada. Posiciona tu rostro en el marco.';
+        
+        // Iniciar detección facial simulada
+        startFaceDetection();
+        
+      } catch (err) {
+        console.error('Error al acceder a la cámara:', err);
+        document.getElementById('face-status').textContent = 'Error: No se pudo acceder a la cámara';
+        document.getElementById('face-status').className = 'face-status error';
+        showToast('Error al acceder a la cámara. Asegúrate de permitir el acceso.', 'error');
+      }
+    }
+
+    function stopCamera() {
+      if (videoStream) {
+        videoStream.getTracks().forEach(track => track.stop());
+        videoStream = null;
+      }
+      
+      if (faceDetectionInterval) {
+        clearInterval(faceDetectionInterval);
+        faceDetectionInterval = null;
+      }
+      
+      document.getElementById('camera-container').style.display = 'none';
+      document.getElementById('face-status').textContent = '';
+      document.getElementById('face-status').className = 'face-status';
+    }
+
+    function startFaceDetection() {
+      // Simulación de detección facial
+      let detectionCount = 0;
+      
+      faceDetectionInterval = setInterval(() => {
+        const video = document.getElementById('video');
+        const container = document.getElementById('camera-container');
+        const status = document.getElementById('face-status');
+        
+        if (video.readyState === video.HAVE_ENOUGH_DATA) {
+          // Simular detección de rostro
+          detectionCount++;
+          
+          if (detectionCount > 3) {
+            container.classList.add('face-detected');
+            status.textContent = 'Rostro detectado ✅ - Haz clic en "Iniciar sesión"';
+            status.className = 'face-status detected';
+          } else {
+            container.classList.remove('face-detected');
+            status.textContent = 'Buscando rostro...';
+            status.className = 'face-status';
+          }
+        }
+      }, 1000);
+    }
+
+    function registerFace() {
+      const matricula = document.getElementById('mat-input').value.trim();
+      const name = document.getElementById('name-input').value.trim();
+      
+      if (!matricula || !name) {
+        showToast('Primero completa tu matrícula y nombre', 'error');
+        return;
+      }
+      
+      // Simular extracción de características faciales
+      const faceDescriptor = Array.from({length: 128}, () => Math.random());
+      
+      // Guardar el descriptor facial
+      state.faceData[matricula] = faceDescriptor;
+      saveFaceData();
+      
+      showToast(`Rostro registrado correctamente para ${name}`, 'success');
+      stopCamera();
+    }
+
+    function authenticateWithFace() {
+      // Simular extracción de características faciales
+      const currentFaceDescriptor = Array.from({length: 128}, () => Math.random());
+      
+      // Buscar coincidencias en la base de datos de rostros
+      let bestMatch = null;
+      let minDistance = Infinity;
+      
+      for (const [matricula, storedDescriptor] of Object.entries(state.faceData)) {
+        // Calcular distancia euclidiana entre descriptores (simulado)
+        const distance = Math.sqrt(
+          currentFaceDescriptor.reduce((sum, val, i) => 
+            sum + Math.pow(val - storedDescriptor[i], 2), 0)
+        );
+        
+        if (distance < minDistance && distance < 0.5) { // Umbral de similitud
+          minDistance = distance;
+          bestMatch = matricula;
+        }
+      }
+      
+      if (bestMatch) {
+        // Autenticación exitosa
+        const users = loadUsers();
+        const userData = users[bestMatch];
+        
+        if (userData) {
+          state.user = { mat: bestMatch, name: userData.name };
+          loadCart();
+          loadHist();
+          loadFavorites();
+          setStatus();
+          document.getElementById('login-modal').close();
+          stopCamera();
+          showToast(`¡Bienvenido/a, ${userData.name}! Reconocimiento facial exitoso.`, 'success');
+          assistantSay(`¡Hola de nuevo, <b>${userData.name}</b>! Te reconocí por tu rostro. ¿Listo para comprar? 😊`);
+        } else {
+          showToast('Usuario no encontrado. Regístrate primero.', 'error');
+        }
+      } else {
+        showToast('No se reconoció tu rostro. Intenta nuevamente o regístrate.', 'error');
+      }
+    }
+
+    // ======== Render ========
+    function renderProducts(list){
+      const wrap = document.getElementById('prod-list');
+      wrap.innerHTML = '';
+      list.forEach(prod => {
+        const q = state.cart[prod.id] || 0;
+        const isFavorite = state.favorites.includes(prod.id);
+        const el = document.createElement('div');
+        el.className = 'prod';
+        el.innerHTML = `
+          <button class="favorite-btn ${isFavorite ? 'active' : ''}" data-id="${prod.id}">${isFavorite ? '❤️' : '🤍'}</button>
+          <div class="thumb">${prod.ico}</div>
+          <h4>${prod.n}</h4>
+          <div class="row"><span class="chip">${prod.c}</span><span class="price">${money(prod.p)}</span></div>
+          <div class="row">
+            <div class="qty">
+              <button class="btn ghost" data-act="dec">−</button>
+              <span>${q}</span>
+              <button class="btn" data-act="inc">+</button>
+            </div>
+            <button class="btn secondary" data-act="add">Agregar</button>
+          </div>`;
+        
+        // Asignar eventos a los botones
+        el.querySelector('[data-act="inc"]').addEventListener('click', ()=>{ 
+          state.cart[prod.id] = (state.cart[prod.id] || 0) + 1; 
+          updateCartUI(); 
+        });
+        
+        el.querySelector('[data-act="dec"]').addEventListener('click', ()=>{ 
+          if((state.cart[prod.id] || 0) > 0){
+            state.cart[prod.id] -= 1; 
+            updateCartUI();
+          } 
+        });
+        
+        el.querySelector('[data-act="add"]').addEventListener('click', ()=>{ 
+          state.cart[prod.id] = (state.cart[prod.id] || 0) + 1; 
+          updateCartUI(); 
+          showToast(`Añadido: ${prod.n}`, 'success');
+        });
+        
+        el.querySelector('.favorite-btn').addEventListener('click', (e)=>{ 
+          toggleFavorite(prod.id);
+          e.target.classList.toggle('active');
+          e.target.innerHTML = e.target.classList.contains('active') ? '❤️' : '🤍';
+        });
+        
+        wrap.appendChild(el);
+      });
+    }
+
+    function toggleFavorite(productId) {
+      const index = state.favorites.indexOf(productId);
+      if (index > -1) {
+        state.favorites.splice(index, 1);
+        showToast('Eliminado de favoritos', 'info');
+      } else {
+        state.favorites.push(productId);
+        showToast('Agregado a favoritos', 'success');
+      }
+      saveFavorites();
+    }
+
+    function renderFavorites() {
+      const wrap = document.getElementById('favorites-list');
+      wrap.innerHTML = '';
+      
+      if (state.favorites.length === 0) {
+        wrap.innerHTML = '<p>No tienes productos favoritos aún.</p>';
+        return;
+      }
+      
+      state.favorites.forEach(id => {
+        const prod = PRODUCTS.find(p => p.id === id);
+        if (!prod) return;
+        
+        const q = state.cart[prod.id] || 0;
+        const el = document.createElement('div');
+        el.className = 'prod';
+        el.innerHTML = `
+          <button class="favorite-btn active" data-id="${prod.id}">❤️</button>
+          <div class="thumb">${prod.ico}</div>
+          <h4>${prod.n}</h4>
+          <div class="row"><span class="chip">${prod.c}</span><span class="price">${money(prod.p)}</span></div>
+          <div class="row">
+            <div class="qty">
+              <button class="btn ghost" data-act="dec">−</button>
+              <span>${q}</span>
+              <button class="btn" data-act="inc">+</button>
+            </div>
+            <button class="btn secondary" data-act="add">Agregar</button>
+          </div>`;
+        
+        el.querySelector('[data-act="inc"]').addEventListener('click', ()=>{ 
+          state.cart[prod.id] = (state.cart[prod.id] || 0) + 1; 
+          updateCartUI(); 
+        });
+        
+        el.querySelector('[data-act="dec"]').addEventListener('click', ()=>{ 
+          if((state.cart[prod.id] || 0) > 0){
+            state.cart[prod.id] -= 1; 
+            updateCartUI();
+          } 
+        });
+        
+        el.querySelector('[data-act="add"]').addEventListener('click', ()=>{ 
+          state.cart[prod.id] = (state.cart[prod.id] || 0) + 1; 
+          updateCartUI(); 
+          showToast(`Añadido: ${prod.n}`, 'success');
+        });
+        
+        el.querySelector('.favorite-btn').addEventListener('click', (e)=>{ 
+          toggleFavorite(prod.id);
+          e.target.classList.toggle('active');
+          e.target.innerHTML = e.target.classList.contains('active') ? '❤️' : '🤍';
+          renderFavorites();
+        });
+        
+        wrap.appendChild(el);
+      });
+    }
+
+    function updateCartUI(){
+      saveCart();
+      const count = Object.values(state.cart).reduce((a,b)=>a+b,0);
+      document.getElementById('cart-count').textContent = count;
+      
+      const term = document.getElementById('search').value.toLowerCase();
+      const cat = document.getElementById('filter').value;
+      const filtered = PRODUCTS.filter(p => (p.n.toLowerCase().includes(term)) && (!cat || p.c===cat));
+      renderProducts(filtered);
+    }
+
+    function renderCart(){
+      const box = document.getElementById('cart-items');
+      box.innerHTML = '';
+      let total = 0;
+      Object.entries(state.cart).forEach(([id,qty])=>{
+        const p = PRODUCTS.find(x=>x.id===id);
+        if(!p||qty<=0) return;
+        const line = document.createElement('div');
+        line.className='row';
+        line.style.margin='8px 0';
+        const sub = p.p*qty; total+=sub;
+        line.innerHTML = `<div>${p.n} × ${qty}</div><div>${money(sub)}</div>`;
+        box.appendChild(line);
+      })
+      document.getElementById('cart-total').textContent = money(total);
+    }
+
+    function renderHistory(){
+      const box = document.getElementById('history-content');
+      if(!state.history.length){ 
+        box.innerHTML = '<small>Aún no hay compras.</small>'; 
+        return; 
+      }
+      
+      box.innerHTML = state.history.map(h=>{
+        const when = new Date(h.time).toLocaleString('es-AR');
+        const items = h.items.map(i=>{
+          const p = PRODUCTS.find(x=>x.id===i.id); 
+          return `${p.n} × ${i.qty}`;
+        }).join(', ');
+        
+        return `<div class="ticket" style="margin:8px 0">
+          <div class="row">
+            <div>🧾 <b>${when}</b></div>
+            <div class="points-badge">+${h.points || 0} pts</div>
+          </div>
+          <div>${items}</div>
+          <div>Total: ${money(h.total)} — Pago: ${h.pay}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderRecs(){
+      const users = loadUsers();
+      const me = state.user ? users[state.user.mat] : null;
+      let recs = [];
+      
+      if (state.favorites && state.favorites.length > 0) {
+        recs = state.favorites
+          .map(id => PRODUCTS.find(p => p.id === id))
+          .filter(p => p !== undefined)
+          .slice(0, 4);
+        document.getElementById('rec-reason').textContent = 'favoritos';
+      } else {
+        const hour = new Date().getHours();
+        const byCat = me?.favs || {};
+        let topCat = Object.entries(byCat).sort((a,b)=>b[1]-a[1])[0]?.[0];
+        if(!topCat){ 
+          topCat = hour < 12 ? 'Infusiones' : (hour < 18 ? 'Snacks' : 'Bebidas'); 
+        }
+        recs = PRODUCTS.filter(p=>p.c===topCat).slice(0,4);
+        document.getElementById('rec-reason').textContent = topCat.toLowerCase();
+      }
+
+      const wrap = document.getElementById('recs');
+      wrap.innerHTML = '';
+      recs.forEach(p=>{
+        const el = document.createElement('div');
+        el.className='prod';
+        el.innerHTML = `
+          <button class="favorite-btn ${state.favorites.includes(p.id) ? 'active' : ''}" data-id="${p.id}">
+            ${state.favorites.includes(p.id) ? '❤️' : '🤍'}
+          </button>
+          <div class="thumb">${p.ico}</div>
+          <h4>${p.n}</h4>
+          <div class="row"><span class="chip">${p.c}</span><span class="price">${money(p.p)}</span></div>
+          <button class="btn secondary">Agregar</button>`;
+        
+        el.querySelector('button.btn.secondary').addEventListener('click', ()=>{ 
+          state.cart[p.id] = (state.cart[p.id] || 0) + 1; 
+          updateCartUI(); 
+          showToast(`Añadido: ${p.n}`, 'success');
+        });
+        
+        el.querySelector('.favorite-btn').addEventListener('click', (e)=>{ 
+          toggleFavorite(p.id);
+          e.target.classList.toggle('active');
+          e.target.innerHTML = e.target.classList.contains('active') ? '❤️' : '🤍';
+        });
+        
+        wrap.appendChild(el);
+      });
+    }
+
+    function renderStats() {
+      const users = loadUsers();
+      const me = state.user ? users[state.user.mat] : null;
+      const statsGrid = document.getElementById('stats-grid');
+      statsGrid.innerHTML = '';
+      
+      if (!me) {
+        statsGrid.innerHTML = '<p>No hay datos disponibles.</p>';
+        return;
+      }
+      
+      // Puntos acumulados
+      statsGrid.innerHTML += `
+        <div class="stat-card">
+          <div class="stat-value">${me.points || 0}</div>
+          <div class="stat-label">Puntos acumulados</div>
+        </div>
+      `;
+      
+      // Total gastado
+      const totalSpent = state.history.reduce((sum, h) => sum + h.total, 0);
+      statsGrid.innerHTML += `
+        <div class="stat-card">
+          <div class="stat-value">${money(totalSpent)}</div>
+          <div class="stat-label">Total gastado</div>
+        </div>
+      `;
+      
+      // Compras realizadas
+      statsGrid.innerHTML += `
+        <div class="stat-card">
+          <div class="stat-value">${state.history.length}</div>
+          <div class="stat-label">Compras realizadas</div>
+        </div>
+      `;
+      
+      // Productos favoritos
+      const favCount = state.favorites.length;
+      statsGrid.innerHTML += `
+        <div class="stat-card">
+          <div class="stat-value">${favCount}</div>
+          <div class="stat-label">Productos favoritos</div>
+        </div>
+      `;
+    }
+
+    // ======== Asistente ========
+    const TIPS = [
+      'Tip: si estudiás mucho, hidratate con agua 💧',
+      'Consejo: combiná galletitas + café para una tarde de código ☕🍪',
+      'Dato: la yerba rinde más con agua a 75–80°C 🧉',
+      'Atajo: usá el buscador para filtrar por nombre o categoría 🔎',
+    ];
+
+    function addChatMessage(message, isUser = false) {
+      const chatHistory = document.getElementById('chat-history');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `chat-message ${isUser ? 'user' : 'bot'}`;
+      
+      if (!isUser) {
+        messageDiv.innerHTML = `<div class="avatar">AI</div><div class="message-content">${message}</div>`;
+      } else {
+        messageDiv.innerHTML = `<div class="message-content">${message}</div>`;
+      }
+      
+      chatHistory.appendChild(messageDiv);
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+    }
+
+    function assistantSay(text, alsoSpeak=true){
+      addChatMessage(text);
+      if(alsoSpeak) speak(text.replace(/<[^>]+>/g,''));
+    }
+
+    function greet(){
+      if(!state.user){ 
+        assistantSay('¡Hola! Soy <b>Aki</b>. Inicia sesión con tu <b>matrícula</b> para ayudarte ✨'); 
+        return; 
+      }
+      
+      const users = loadUsers();
+      const me = state.user ? users[state.user.mat] : null;
+      
+      const h = new Date().getHours();
+      const saludo = h<12? '¡Buen día' : (h<20? '¡Buenas' : '¡Buenas noches');
+      
+      let recommendation = '';
+      if (me && me.stats) {
+        const sortedProducts = Object.entries(me.stats).sort((a, b) => b[1] - a[1]);
+        if (sortedProducts.length > 0) {
+          const topProduct = PRODUCTS.find(p => p.id === sortedProducts[0][0]);
+          if (topProduct) {
+            recommendation = ` Veo que te gusta mucho ${topProduct.n}, ¿querés agregarlo a tu carrito?`;
+          }
+        }
+      }
+      
+      assistantSay(`${saludo}, <b>${state.user.name}</b>!${recommendation} ¿Qué te preparo hoy?`, false);
+    }
+
+    // ======== Login / Registro ========
+    function setStatus(){
+      if(state.user){
+        const users = loadUsers();
+        const me = users[state.user.mat];
+        const points = me ? (me.points || 0) : 0;
+        
+        document.getElementById('student-status').innerHTML = `
+          Sesión: ${state.user.name} · ${points} pts
+        `;
+        document.getElementById('btn-favorites').style.display = 'block';
+        document.getElementById('btn-stats').style.display = 'block';
+      } else {
+        document.getElementById('student-status').textContent = 'No has iniciado sesión';
+        document.getElementById('btn-favorites').style.display = 'none';
+        document.getElementById('btn-stats').style.display = 'none';
+      }
+      greet();
+      renderRecs();
+    }
+
+    function doLogin(){
+      const mat = document.getElementById('mat-input').value.trim();
+      let name = document.getElementById('name-input').value.trim();
+      const password = document.getElementById('password-input').value;
+      
+      const matRegex = /^\d{4}-\d{3}$/;
+      if(!matRegex.test(mat)){
+        showToast('Formato de matrícula inválido. Usa: 2025-001', 'error');
+        return;
+      }
+      
+      if(!name){
+        showToast('Ingresá tu nombre', 'error');
+        return;
+      }
+      
+      if(!password){
+        showToast('Ingresá una contraseña', 'error');
+        return;
+      }
+      
+      const users = loadUsers();
+      if(!users[mat]){
+        // Nuevo usuario
+        users[mat] = { 
+          name, 
+          password: btoa(password), // Contraseña simple codificada en base64
+          points: 100, // Puntos de bienvenida
+          favs:{}, 
+          lastSeen: Date.now(), 
+          favorites: [],
+          stats: {}
+        };
+        saveUsers(users);
+        assistantSay(`¡Bienvenido/a, <b>${name}</b>! Te registramos correctamente. Recibiste 100 puntos de bienvenida 🥳`);
+      } else {
+        // Usuario existente - verificar contraseña
+        if(users[mat].password !== btoa(password)){
+          showToast('Contraseña incorrecta', 'error');
+          return;
+        }
+        assistantSay(`¡Hola de nuevo, <b>${name}</b>! Te extrañé. ¿Repetimos lo de siempre? 😎`);
+      }
+      state.user = {mat, name};
+      loadCart();
+      loadHist();
+      loadFavorites();
+      setStatus();
+      document.getElementById('login-modal').close();
+    }
+
+    // ======== Eventos UI ========
+    function setupEventListeners() {
+      // Búsqueda/Filtrado
+      document.getElementById('search').addEventListener('input', updateCartUI);
+      document.getElementById('filter').addEventListener('change', updateCartUI);
+      
+      // Toggle password visibility
+      document.getElementById('toggle-password').addEventListener('click', function() {
+        const passwordInput = document.getElementById('password-input');
+        if (passwordInput.type === 'password') {
+          passwordInput.type = 'text';
+          this.textContent = '🙈';
+        } else {
+          passwordInput.type = 'password';
+          this.textContent = '👁️';
+        }
+      });
+      
+      // Botones de modales
+      document.getElementById('btn-login').addEventListener('click', ()=> {
+        document.getElementById('login-modal').showModal();
+        stopCamera(); // Asegurarse de que la cámara esté apagada al abrir el modal
+      });
+      
+      document.getElementById('do-login').addEventListener('click', doLogin);
+      document.getElementById('close-login').addEventListener('click', ()=> {
+        document.getElementById('login-modal').close();
+        stopCamera();
+      });
+      
+      // Reconocimiento facial - CORREGIDO
+      document.getElementById('btn-face-login').addEventListener('click', () => {
+        startCamera(); // Iniciar cámara inmediatamente
+      });
+      
+      document.getElementById('btn-register-face').addEventListener('click', registerFace);
+      document.getElementById('btn-authenticate-face').addEventListener('click', authenticateWithFace);
+      document.getElementById('btn-stop-camera').addEventListener('click', stopCamera);
+      
+      document.getElementById('open-cart').addEventListener('click', ()=>{ 
+        renderCart(); 
+        document.getElementById('cart-modal').showModal(); 
+      });
+      
+      document.getElementById('close-cart').addEventListener('click', ()=> document.getElementById('cart-modal').close());
+      document.getElementById('clear-cart').addEventListener('click', ()=>{ 
+        state.cart = {}; 
+        updateCartUI(); 
+        renderCart(); 
+      });
+      
+      document.getElementById('btn-favorites').addEventListener('click', ()=>{ 
+        if(!state.user){ 
+          showToast('Iniciá sesión para ver favoritos', 'error'); 
+          return; 
+        } 
+        renderFavorites(); 
+        document.getElementById('favorites-modal').showModal(); 
+      });
+      
+      document.getElementById('close-favorites').addEventListener('click', ()=> document.getElementById('favorites-modal').close());
+      
+      document.getElementById('btn-history').addEventListener('click', ()=>{ 
+        if(!state.user){ 
+          showToast('Iniciá sesión para ver tu historial', 'error'); 
+          return; 
+        } 
+        renderHistory(); 
+        document.getElementById('history-modal').showModal(); 
+      });
+      
+      document.getElementById('close-history').addEventListener('click', ()=> document.getElementById('history-modal').close());
+      
+      document.getElementById('btn-stats').addEventListener('click', ()=>{ 
+        if(!state.user){ 
+          showToast('Iniciá sesión para ver estadísticas', 'error'); 
+          return; 
+        } 
+        renderStats(); 
+        document.getElementById('stats-modal').showModal(); 
+      });
+      
+      document.getElementById('close-stats').addEventListener('click', ()=> document.getElementById('stats-modal').close());
+      
+      document.getElementById('close-ticket').addEventListener('click', ()=> document.getElementById('ticket-modal').close());
+      
+      // Método de pago - mostrar/ocultar QR
+      document.querySelectorAll('input[name="pay"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+          const qrBox = document.getElementById('qr-box');
+          if (this.value === 'Mercado Pago') {
+            qrBox.style.display = 'block';
+          } else {
+            qrBox.style.display = 'none';
+          }
+        });
+      });
+      
+      // Impresión de tickets
+      document.getElementById('print-ticket').addEventListener('click', printTicket);
+      document.getElementById('print-ticket-btn').addEventListener('click', printTicket);
+      
+      // Checkout
+      document.getElementById('checkout').addEventListener('click', ()=>{
+        if(!state.user){ 
+          showToast('Iniciá sesión para comprar', 'error'); 
+          return; 
+        }
+        
+        const items = Object.entries(state.cart)
+          .map(([id,qty])=>({id,qty}))
+          .filter(i=>i.qty>0);
+          
+        if(!items.length){ 
+          showToast('Tu carrito está vacío', 'error'); 
+          return; 
+        }
+        
+        const total = Object.entries(state.cart).reduce((sum,[id,qty])=>{ 
+          const p = PRODUCTS.find(x=>x.id===id); 
+          return sum + (p.p*qty); 
+        }, 0);
+        
+        const pay = Array.from(document.querySelectorAll('input[name="pay"]')).find(r=>r.checked)?.value || 'Efectivo';
+
+        // Calcular puntos (1 punto cada $100)
+        const pointsEarned = Math.floor(total / 100);
+        
+        // Actualizar usuario
+        const users = loadUsers();
+        const me = users[state.user.mat];
+        items.forEach(it=>{ 
+          const p = PRODUCTS.find(x=>x.id===it.id); 
+          me.favs[p.c] = (me.favs[p.c] || 0) + it.qty; 
+          
+          if (!me.stats) me.stats = {};
+          me.stats[it.id] = (me.stats[it.id] || 0) + it.qty;
+        });
+        
+        // Sumar puntos
+        me.points = (me.points || 0) + pointsEarned;
+        me.lastSeen = Date.now();
+        saveUsers(users);
+
+        // Guardar historial
+        const record = { 
+          time: Date.now(), 
+          items, 
+          total, 
+          pay,
+          points: pointsEarned
+        };
+        state.history.unshift(record);
+        saveHist();
+
+        // Mostrar ticket
+        const num = Math.floor(100000 + Math.random()*900000);
+        document.getElementById('ticket').innerHTML = `
+          <div style="text-align: center; margin-bottom: 10px;">
+            <h3>Kiosco INCADÉ</h3>
+            <div>Ticket #${num}</div>
+            <div style="opacity:.8;font-size:0.9rem">${new Date(record.time).toLocaleString('es-AR')}</div>
+          </div>
+          <hr style="border-color:#27305a; margin: 10px 0"/>
+          ${items.map(it=>{ 
+            const p = PRODUCTS.find(x=>x.id===it.id); 
+            return `<div class="row" style="margin: 5px 0"><span>${p.n} × ${it.qty}</span><span>${money(p.p*it.qty)}</span></div>`;
+          }).join('')}
+          <hr style="border-color:#27305a; margin: 10px 0"/>
+          <div class="row" style="margin: 10px 0"><b>Total</b><b>${money(total)}</b></div>
+          <div class="row"><span>Método de pago:</span><span>${pay}</span></div>
+          <div class="row" style="margin-top: 10px;"><span>Puntos ganados:</span><span class="points-badge">+${pointsEarned} pts</span></div>
+          <div style="text-align: center; margin-top: 15px; opacity: 0.8;">¡Gracias por tu compra!</div>
+        `;
+        
+        document.getElementById('ticket-modal').showModal();
+        assistantSay(`Compra realizada, <b>${state.user.name}</b>. ¡Ganaste ${pointsEarned} puntos! Total: ${money(total)}`, false);
+
+        // Limpiar carrito
+        state.cart = {};
+        updateCartUI();
+        renderCart();
+        setStatus(); // Actualizar puntos en la interfaz
+      });
+      
+      // Chat con Aki
+      document.getElementById('chat-send').addEventListener('click', handleChat);
+      document.getElementById('chat-input').addEventListener('keydown', (e)=>{ 
+        if(e.key==='Enter') handleChat(); 
+      });
+    }
+
+    function printTicket() {
+      const ticketContent = document.getElementById('ticket').innerHTML;
+      const printDiv = document.getElementById('ticket-print');
+      
+      // Crear contenido optimizado para impresión
+      printDiv.innerHTML = `
+        <div style="font-family: Arial, sans-serif; color: black; padding: 20px;">
+          <h2 style="text-align: center; margin-bottom: 10px;">Kiosco INCADÉ</h2>
+          <div style="text-align: center; margin-bottom: 15px; font-size: 14px;">
+            ${document.getElementById('ticket').querySelector('div:nth-child(1) div:nth-child(2)').textContent}
+          </div>
+          <hr style="border: 0; border-top: 1px dashed #ccc; margin: 10px 0;">
+          ${Array.from(document.getElementById('ticket').querySelectorAll('.row')).slice(0, -3).map(row => 
+            `<div class="ticket-item" style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 14px;">
+              <span>${row.children[0].textContent}</span>
+              <span>${row.children[1].textContent}</span>
+            </div>`
+          ).join('')}
+          <hr style="border: 0; border-top: 1px dashed #ccc; margin: 10px 0;">
+          <div class="ticket-item" style="display: flex; justify-content: space-between; margin: 10px 0; font-weight: bold;">
+            <span>Total</span>
+            <span>${document.getElementById('ticket').querySelector('.row b:nth-child(2)').textContent}</span>
+          </div>
+          <div style="text-align: center; margin-top: 20px; font-size: 12px; color: #666;">
+            ¡Gracias por su compra!
+          </div>
+        </div>
+      `;
+      
+      printDiv.style.display = 'block';
+      window.print();
+      printDiv.style.display = 'none';
+    }
+
+    function handleChat(){
+      const q = document.getElementById('chat-input').value.trim().toLowerCase();
+      if(!q) return;
+      
+      addChatMessage(q, true);
+      document.getElementById('chat-input').value = '';
+      
+      // Mostrar indicador de escritura
+      const typingIndicator = document.createElement('div');
+      typingIndicator.className = 'chat-message bot';
+      typingIndicator.innerHTML = `<div class="avatar">AI</div><div class="message-content"><span class="loader"></span> Aki está pensando...</div>`;
+      document.getElementById('chat-history').appendChild(typingIndicator);
+      document.getElementById('chat-history').scrollTop = document.getElementById('chat-history').scrollHeight;
+      
+      // Simular tiempo de respuesta
+      setTimeout(() => {
+        typingIndicator.remove();
+        let a = '';
+        
+        if(q.includes('recomenda')||q.includes('recomendás')||q.includes('que compro')||q.includes('que me recomendas')){
+          const hour = new Date().getHours();
+          if(hour<12) a = 'Para arrancar el día: Café instantáneo + galletitas de agua, y agua para hidratarte.';
+          else if(hour<18) a = 'Media tarde power: Alfajor + jugo de naranja, o una barrita de cereal si querés algo más liviano.';
+          else a = 'Si seguís cursando: Sándwich de jamon y queso + gaseosa o agua. 💪';
+        } else if(q.includes('yerba')||q.includes('mate')){
+          a = 'Tenemos Yerba 500g y saquitos de mate cocido. ¿Querés que te agregue una de azúcar o unas galletitas para acompañar?';
+        } else if(q.includes('pago')||q.includes('tarjeta')||q.includes('mercado pago')||q.includes('efectivo')){
+          a = 'Aceptamos Efectivo, Tarjeta y Mercado Pago (QR). Si elegís MP te muestro un QR al finalizar.';
+        } else if(q.includes('punto')||q.includes('puntos')){
+          const users = loadUsers();
+          const me = state.user ? users[state.user.mat] : null;
+          const points = me ? (me.points || 0) : 0;
+          a = `Tienes <b>${points} puntos</b>. Ganas 1 punto por cada $100 gastados. ¡Podés canjearlos por descuentos!`;
+        } else if(q.includes('hola')||q.includes('buen')||q.includes('hey')){
+          a = `¡Hola ${state.user?state.user.name:'!'}! ¿Listo para pedir algo rico?`;
+        } else if(q.includes('favorito')||q.includes('guardar')||q.includes('me gusta')){
+          a = 'Podés guardar productos como favoritos haciendo clic en el corazón ❤️. Así te los recomendaré más seguido.';
+        } else if(q.includes('rostro')||q.includes('cara')||q.includes('facial')){
+          a = 'Podés usar el reconocimiento facial para iniciar sesión más rápido. Solo necesitás registrar tu rostro una vez.';
+        } else {
+          a = 'Puedo ayudarte a elegir combos y contarte precios. Probá buscar por categoría con el filtro de arriba.';
+        }
+        
+        assistantSay(a);
+      }, 1000 + Math.random() * 1000);
+    }
+
+    // ======== Init ========
+    function init(){
+      // Cargar datos faciales
+      loadFaceData();
+      
+      // Render catálogo
+      renderProducts(PRODUCTS);
+      
+      // Búsqueda inicial
+      updateCartUI();
+      renderRecs();
+      
+      // Si hay sesión previa
+      const users = loadUsers();
+      const mats = Object.keys(users);
+      if(mats.length){
+        // Buscar el más reciente
+        const last = mats.sort((a,b)=> (users[b].lastSeen||0)-(users[a].lastSeen||0))[0];
+        state.user = { mat:last, name:users[last].name };
+        loadCart();
+        loadHist();
+        loadFavorites();
+      }
+      
+      setStatus();
+      
+      // Placeholders amigables
+      document.getElementById('mat-input').value = mats.length? state.user.mat : '2025-001';
+      document.getElementById('name-input').value = mats.length? state.user.name : '';
+      
+      // Configurar event listeners
+      setupEventListeners();
+      
+      // Saludo inicial
+      setTimeout(() => {
+        greet();
+      }, 500);
+    }
+
+    // Inicializar cuando el DOM esté listo
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
